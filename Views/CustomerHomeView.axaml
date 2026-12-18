@@ -1,0 +1,216 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AracKiralamaSistemi.ViewModels"
+             xmlns:models="using:AracKiralamaSistemi.Models"
+             xmlns:services="using:AracKiralamaSistemi.Services"
+             x:Class="AracKiralamaSistemi.Views.CustomerHomeView"
+             x:DataType="vm:CustomerHomeViewModel"
+             Background="#F1F5F9"
+             Foreground="#0F172A">
+
+    <TabControl Margin="12">
+        <!-- SEKME 1: ARAÇ ARAMA VE KİRALAMA -->
+        <TabItem Header="Araç Arama ve Kiralama" Foreground="#0F172A">
+            <Grid RowDefinitions="Auto,*" Margin="0,10,0,0">
+                <!-- Filtre Çubuğu -->
+                <Border Grid.Row="0" Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="8" Padding="14">
+                    <WrapPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                        <StackPanel Margin="0,0,10,6" Spacing="4">
+                            <TextBlock Text="Hızlı Arama" FontSize="12" FontWeight="SemiBold" Foreground="#334155"/>
+                            <TextBox Width="180" Watermark="Marka, model veya plaka"
+                                     Text="{Binding SearchText}" Foreground="#0F172A" Background="White"/>
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,10,6" Spacing="4">
+                            <TextBlock Text="Marka" FontSize="12" FontWeight="SemiBold" Foreground="#334155"/>
+                            <ComboBox Width="125" ItemsSource="{Binding Brands}"
+                                      SelectedItem="{Binding SelectedBrand}" Foreground="#0F172A" Background="White"/>
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,10,6" Spacing="4">
+                            <TextBlock Text="Kategori" FontSize="12" FontWeight="SemiBold" Foreground="#334155"/>
+                            <ComboBox Width="125" ItemsSource="{Binding Categories}"
+                                      SelectedItem="{Binding SelectedCategory}" Foreground="#0F172A" Background="White"/>
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,10,6" Spacing="4">
+                            <TextBlock Text="Yakıt Türü" FontSize="12" FontWeight="SemiBold" Foreground="#334155"/>
+                            <ComboBox Width="115" ItemsSource="{Binding FuelTypes}"
+                                      SelectedItem="{Binding SelectedFuelType}" Foreground="#0F172A" Background="White"/>
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,10,6" Spacing="4">
+                            <TextBlock Text="Vites Türü" FontSize="12" FontWeight="SemiBold" Foreground="#334155"/>
+                            <ComboBox Width="115" ItemsSource="{Binding Transmissions}"
+                                      SelectedItem="{Binding SelectedTransmission}" Foreground="#0F172A" Background="White"/>
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,10,6" Spacing="4">
+                            <TextBlock Text="Maks. Ücret (₺/gün)" FontSize="12" FontWeight="SemiBold" Foreground="#334155"/>
+                            <TextBox Width="125" Watermark="Örn: 2000"
+                                     Text="{Binding MaxPriceText}" Foreground="#0F172A" Background="White"/>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6" VerticalAlignment="Bottom" Spacing="8">
+                            <Button Content="Filtrele" Command="{Binding FilterVehiclesCommand}"
+                                    Background="#2563EB" Foreground="White" FontWeight="SemiBold"
+                                    Padding="16,7" CornerRadius="6"/>
+                            <Button Content="Temizle" Command="{Binding ClearFiltersCommand}"
+                                    Background="#E2E8F0" Foreground="#0F172A" FontWeight="SemiBold"
+                                    Padding="14,7" CornerRadius="6"/>
+                        </StackPanel>
+                    </WrapPanel>
+                </Border>
+
+                <!-- Liste + Detay Paneli -->
+                <Grid Grid.Row="1" ColumnDefinitions="*,360" Margin="0,12,0,0">
+                    <!-- Araç Listesi -->
+                    <Border Grid.Column="0" Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="8" Padding="12">
+                        <ListBox ItemsSource="{Binding Vehicles}" SelectedItem="{Binding SelectedVehicle}" Background="White">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="models:Vehicle">
+                                    <Border Padding="8" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <StackPanel Spacing="3">
+                                                <TextBlock FontWeight="Bold" FontSize="15" Foreground="#0F172A">
+                                                    <Run Text="{Binding Brand}"/>
+                                                    <Run Text=" "/>
+                                                    <Run Text="{Binding Model}"/>
+                                                    <Run Text=" ("/>
+                                                    <Run Text="{Binding Year}"/>
+                                                    <Run Text=")"/>
+                                                </TextBlock>
+                                                <TextBlock FontSize="12" Foreground="#475569">
+                                                    <Run Text="{Binding Plate}"/>
+                                                    <Run Text=" • "/>
+                                                    <Run Text="{Binding Category}"/>
+                                                    <Run Text=" • "/>
+                                                    <Run Text="{Binding FuelType}"/>
+                                                    <Run Text=" • "/>
+                                                    <Run Text="{Binding Transmission}"/>
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" HorizontalAlignment="Right" Spacing="3">
+                                                <TextBlock FontWeight="Bold" FontSize="14" Foreground="#1D4ED8" HorizontalAlignment="Right"
+                                                           Text="{Binding DailyPrice, StringFormat='{}{0:N0} ₺/gün'}"/>
+                                                <Border Background="#F1F5F9" CornerRadius="4" Padding="6,2" HorizontalAlignment="Right">
+                                                    <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="#334155"
+                                                               Text="{Binding Status}"/>
+                                                </Border>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Border>
+
+                    <!-- Araç Detay ve Kiralama Talebi -->
+                    <Border Grid.Column="1" Margin="14,0,0,0" Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="8" Padding="16">
+                        <ScrollViewer>
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="Araç Detayı ve Kiralama" FontSize="17" FontWeight="Bold" Foreground="#0F172A"/>
+                                <Border Height="100" Background="#E2E8F0" CornerRadius="6">
+                                    <TextBlock Text="Araç Görseli" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                               Foreground="#475569" FontWeight="SemiBold"/>
+                                </Border>
+
+                                <StackPanel IsVisible="{Binding SelectedVehicle, Converter={x:Static ObjectConverters.IsNotNull}}" Spacing="4">
+                                    <TextBlock FontWeight="Bold" FontSize="16" Foreground="#0F172A">
+                                        <Run Text="{Binding SelectedVehicle.Brand}"/>
+                                        <Run Text=" "/>
+                                        <Run Text="{Binding SelectedVehicle.Model}"/>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding SelectedVehicle.Plate, StringFormat='Plaka: {0}'}" FontSize="13" Foreground="#1E293B"/>
+                                    <TextBlock Text="{Binding SelectedVehicle.Year, StringFormat='Yıl: {0}'}" FontSize="13" Foreground="#1E293B"/>
+                                    <TextBlock Text="{Binding SelectedVehicle.Category, StringFormat='Kategori: {0}'}" FontSize="13" Foreground="#1E293B"/>
+                                    <TextBlock Text="{Binding SelectedVehicle.FuelType, StringFormat='Yakıt: {0}'}" FontSize="13" Foreground="#1E293B"/>
+                                    <TextBlock Text="{Binding SelectedVehicle.Transmission, StringFormat='Vites: {0}'}" FontSize="13" Foreground="#1E293B"/>
+                                    <TextBlock Text="{Binding SelectedVehicle.Mileage, StringFormat='Kilometre: {0:N0} km'}" FontSize="13" Foreground="#1E293B"/>
+                                    <TextBlock Text="{Binding SelectedVehicle.DailyPrice, StringFormat='Günlük Ücret: {0:N2} ₺'}" FontSize="13" FontWeight="Bold" Foreground="#1D4ED8"/>
+                                    <TextBlock Text="{Binding SelectedVehicle.Status, StringFormat='Durum: {0}'}" FontSize="13" FontWeight="SemiBold" Foreground="#334155"/>
+                                </StackPanel>
+
+                                <Separator Background="#CBD5E1" Margin="0,4"/>
+
+                                <TextBlock Text="Başlangıç Tarihi" FontSize="12" FontWeight="SemiBold" Foreground="#334155"/>
+                                <DatePicker SelectedDate="{Binding StartDate}" Foreground="#0F172A" Background="White"/>
+
+                                <TextBlock Text="Bitiş Tarihi" FontSize="12" FontWeight="SemiBold" Foreground="#334155"/>
+                                <DatePicker SelectedDate="{Binding EndDate}" Foreground="#0F172A" Background="White"/>
+
+                                <Border Background="#DBEAFE" BorderBrush="#93C5FD" BorderThickness="1" CornerRadius="6" Padding="10">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Text="{Binding CalculatedDays, StringFormat='Kiralama Süresi: {0} gün'}"
+                                                   FontSize="13" Foreground="#1E3A8A"/>
+                                        <TextBlock Text="{Binding CalculatedTotalPrice, StringFormat='Toplam Ücret: {0:N2} ₺'}"
+                                                   FontSize="15" FontWeight="Bold" Foreground="#1E40AF"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <TextBlock Text="{Binding ErrorMessage}" Foreground="#B91C1C" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding SuccessMessage}" Foreground="#15803D" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap"/>
+
+                                <Button Content="Kiralama Talebi Oluştur"
+                                        Command="{Binding CreateRentalCommand}"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Center"
+                                        Background="#2563EB" Foreground="White"
+                                        FontWeight="SemiBold" Padding="10" CornerRadius="6"/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </Grid>
+        </TabItem>
+
+        <!-- SEKME 2: KİRALAMA TAKİP VE GEÇMİŞ -->
+        <TabItem Header="Kiralamalarım" Foreground="#0F172A">
+            <Border Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,10,0,0">
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Kiralama Geçmişi ve Talep Takibi" FontSize="17" FontWeight="Bold" Foreground="#0F172A"/>
+                        <Button Grid.Column="1" Content="Yenile" Command="{Binding LoadRentalsCommand}"
+                                Background="#E2E8F0" Foreground="#0F172A" FontWeight="SemiBold"
+                                Padding="12,6" CornerRadius="6"/>
+                    </Grid>
+
+                    <ListBox ItemsSource="{Binding MyRentals}" Background="White">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="services:RentalDisplayItem">
+                                <Border Padding="10" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1">
+                                    <Grid ColumnDefinitions="*,Auto,Auto">
+                                        <StackPanel Spacing="3">
+                                            <TextBlock Text="{Binding VehicleInfo}" FontWeight="Bold" FontSize="14" Foreground="#0F172A"/>
+                                            <TextBlock FontSize="12" Foreground="#475569">
+                                                <Run Text="{Binding StartDate, StringFormat='{}{0:dd.MM.yyyy}'}"/>
+                                                <Run Text=" - "/>
+                                                <Run Text="{Binding EndDate, StringFormat='{}{0:dd.MM.yyyy}'}"/>
+                                                <Run Text=" ("/>
+                                                <Run Text="{Binding TotalDays}"/>
+                                                <Run Text=" gün) • "/>
+                                                <Run Text="{Binding TotalPrice, StringFormat='{}{0:N2} ₺'}"/>
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <Border Grid.Column="1" Margin="12,0" Background="#E2E8F0" CornerRadius="4" Padding="8,4" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding StatusTurkish}" FontSize="12" FontWeight="SemiBold" Foreground="#0F172A"/>
+                                        </Border>
+
+                                        <Button Grid.Column="2"
+                                                Content="İptal Et"
+                                                IsVisible="{Binding CanCancel}"
+                                                Command="{Binding $parent[UserControl].((vm:CustomerHomeViewModel)DataContext).CancelRentalCommand}"
+                                                CommandParameter="{Binding}"
+                                                Background="#DC2626" Foreground="White" FontWeight="SemiBold"
+                                                Padding="10,4" CornerRadius="4" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+            </Border>
+        </TabItem>
+    </TabControl>
+</UserControl>

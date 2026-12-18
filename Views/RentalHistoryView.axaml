@@ -1,0 +1,38 @@
+
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AracKiralamaSistemi.Views.RentalHistoryView">
+
+    <Grid Background="#F4F6F9" Margin="20">
+        <Border Background="White"
+                CornerRadius="12"
+                Padding="20">
+
+            <StackPanel Spacing="15">
+
+                <TextBlock Text="Kiralama Geçmişim"
+                           FontSize="26"
+                           FontWeight="Bold"
+                           Foreground="#1F2937"/>
+
+                <TextBlock Text="Geçmiş ve devam eden kiralama işlemlerinizi buradan takip edebilirsiniz."
+                           FontSize="14"
+                           Foreground="#64748B"
+                           TextWrapping="Wrap"/>
+
+                <Border Background="#F1F5F9"
+                        CornerRadius="8"
+                        Padding="15">
+
+                    <TextBlock Text="Henüz görüntülenecek kiralama kaydı seçilmedi."
+                               FontSize="14"
+                               Foreground="#475569"
+                               TextWrapping="Wrap"/>
+
+                </Border>
+
+            </StackPanel>
+        </Border>
+    </Grid>
+
+</UserControl>

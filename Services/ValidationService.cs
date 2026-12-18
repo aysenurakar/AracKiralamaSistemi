@@ -1,58 +1,78 @@
-using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace AracKiralamaSistemi.Services;
 
 public static class ValidationService
 {
-    public static (bool IsValid, string ErrorMessage) ValidateLogin(string email, string password)
+    public static string? ValidateLogin(string email, string password)
     {
         if (string.IsNullOrWhiteSpace(email))
-            return (false, "E-posta alanı boş bırakılamaz.");
+            return "E-posta adresini giriniz.";
 
         if (!IsValidEmail(email))
-            return (false, "Geçerli bir e-posta adresi giriniz.");
+            return "Geçerli bir e-posta adresi giriniz.";
 
         if (string.IsNullOrWhiteSpace(password))
-            return (false, "Parola alanı boş bırakılamaz.");
+            return "Şifrenizi giriniz.";
 
-        return (true, string.Empty);
+        return null;
     }
 
-    public static (bool IsValid, string ErrorMessage) ValidateRegister(
-        string fullName, string email, string password, string phone)
+    public static string? ValidateRegister(
+        string fullName,
+        string email,
+        string phone,
+        string password)
     {
         if (string.IsNullOrWhiteSpace(fullName))
-            return (false, "Ad-soyad alanı boş bırakılamaz.");
+            return "Ad ve soyad alanı boş bırakılamaz.";
 
         if (string.IsNullOrWhiteSpace(email))
-            return (false, "E-posta alanı boş bırakılamaz.");
+            return "E-posta alanı boş bırakılamaz.";
 
         if (!IsValidEmail(email))
-            return (false, "Geçerli bir e-posta adresi giriniz.");
+            return "Geçerli bir e-posta adresi giriniz.";
 
         if (string.IsNullOrWhiteSpace(phone))
-            return (false, "Telefon alanı boş bırakılamaz.");
+            return "Telefon alanı boş bırakılamaz.";
 
         if (string.IsNullOrWhiteSpace(password))
-            return (false, "Parola alanı boş bırakılamaz.");
+            return "Şifre alanı boş bırakılamaz.";
 
         if (!IsStrongPassword(password))
-            return (false, "Parola en az 8 karakter olmalı ve bir büyük harf, bir küçük harf ile bir sayı içermelidir.");
+            return "Şifre en az 8 karakter olmalı; büyük harf, küçük harf ve rakam içermelidir.";
 
-        return (true, string.Empty);
+        return null;
     }
 
     public static bool IsValidEmail(string email)
     {
-        return Regex.IsMatch(email.Trim(), @"^[^@\s]+@[^@\s]+\.[^@\s]+$");
+        return Regex.IsMatch(
+            email,
+            @"^[^@\s]+@[^@\s]+\.[^@\s]+$");
     }
 
     public static bool IsStrongPassword(string password)
     {
         return password.Length >= 8
-            && password.Any(char.IsUpper)
-            && password.Any(char.IsLower)
-            && password.Any(char.IsDigit);
+               && Regex.IsMatch(password, "[A-Z]")
+               && Regex.IsMatch(password, "[a-z]")
+               && Regex.IsMatch(password, "[0-9]");
+    }
+
+    public static string? ValidateRentalDates(
+        DateTime startDate,
+        DateTime endDate)
+    {
+        startDate = startDate.Date;
+        endDate = endDate.Date;
+
+        if (startDate < DateTime.Today)
+            return "Başlangıç tarihi geçmiş bir tarih olamaz.";
+
+        if (endDate <= startDate)
+            return "Bitiş tarihi başlangıç tarihinden sonra olmalıdır.";
+
+        return null;
     }
 }

@@ -3,16 +3,17 @@ namespace AracKiralamaSistemi.Models;
 public class Vehicle
 {
     public int Id { get; set; }
-    public string Plate { get; set; } = string.Empty;
-    public string Brand { get; set; } = string.Empty;
-    public string Model { get; set; } = string.Empty;
+    public string Plate { get; set; } = "";
+    public string Brand { get; set; } = "";
+    public string Model { get; set; } = "";
     public int Year { get; set; }
-    public string Category { get; set; } = string.Empty;     // Sedan, SUV, Hatchback vb.
-    public string FuelType { get; set; } = string.Empty;     // Benzin, Dizel, Elektrik, Hibrit
-    public string Transmission { get; set; } = string.Empty; // Otomatik, Manuel
+    public string Category { get; set; } = "";
+    public string FuelType { get; set; } = "";
+    public string Transmission { get; set; } = "";
     public int Mileage { get; set; }
     public decimal DailyPrice { get; set; }
-    public string ImagePath { get; set; } = string.Empty;
-    // "Available" (Müsait), "Maintenance" (Bakımda), "Inactive" (Pasif)
+    public string ImagePath { get; set; } = "";
     public string Status { get; set; } = "Available";
+
+    public string DisplayName => $"{Brand} {Model} ({Year})";
 }

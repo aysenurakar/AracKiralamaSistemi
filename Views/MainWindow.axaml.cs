@@ -3,13 +3,13 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using AracKiralamaSistemi.Models;
 using AracKiralamaSistemi.Services;
+using AracKiralamaSistemi.ViewModels;
 
 namespace AracKiralamaSistemi.Views;
 
 public partial class MainWindow : Window
 {
-    private bool _isRegisterMode = false;
-    private User? _currentUser;
+    private bool _isRegisterMode;
 
     public MainWindow()
     {
@@ -40,31 +40,24 @@ public partial class MainWindow : Window
 
     private void OnSubmitClick(object? sender, RoutedEventArgs e)
     {
-        string email = EmailBox.Text?.Trim() ?? string.Empty;
+        MessageText.IsVisible = false;
+
+        string email = EmailBox.Text ?? string.Empty;
         string password = PasswordBox.Text ?? string.Empty;
 
         if (_isRegisterMode)
         {
-            string fullName = FullNameBox.Text?.Trim() ?? string.Empty;
-            string phone = PhoneBox.Text?.Trim() ?? string.Empty;
+            string fullName = FullNameBox.Text ?? string.Empty;
+            string phone = PhoneBox.Text ?? string.Empty;
 
-            var validation = ValidationService.ValidateRegister(fullName, email, password, phone);
-            if (!validation.IsValid)
+            string? validationError = ValidationService.ValidateRegister(fullName, email, password, phone);
+            if (!string.IsNullOrEmpty(validationError))
             {
-                ShowMessage(validation.ErrorMessage, isError: true);
+                ShowMessage(validationError, isError: true);
                 return;
             }
 
-            var newUser = new User
-            {
-                FullName = fullName,
-                Email = email,
-                Password = password,
-                Phone = phone,
-                Role = "Customer"
-            };
-
-            var result = DatabaseService.Register(newUser);
+            var result = DatabaseService.Register(fullName, email, password, phone);
             ShowMessage(result.Message, isError: !result.Success);
 
             if (result.Success)
@@ -72,20 +65,14 @@ public partial class MainWindow : Window
                 FullNameBox.Text = string.Empty;
                 PhoneBox.Text = string.Empty;
                 PasswordBox.Text = string.Empty;
-                _isRegisterMode = false;
-                FullNameBox.IsVisible = false;
-                PhoneBox.IsVisible = false;
-                FormTitleText.Text = "Hesabınıza giriş yapın";
-                SubmitButton.Content = "Giriş Yap";
-                ToggleModeButton.Content = "Hesabınız yok mu? Kayıt Ol";
             }
         }
         else
         {
-            var validation = ValidationService.ValidateLogin(email, password);
-            if (!validation.IsValid)
+            string? validationError = ValidationService.ValidateLogin(email, password);
+            if (!string.IsNullOrEmpty(validationError))
             {
-                ShowMessage(validation.ErrorMessage, isError: true);
+                ShowMessage(validationError, isError: true);
                 return;
             }
 
@@ -96,7 +83,6 @@ public partial class MainWindow : Window
                 return;
             }
 
-            _currentUser = user;
             OpenDashboard(user);
         }
     }
@@ -106,42 +92,40 @@ public partial class MainWindow : Window
         AuthPanel.IsVisible = false;
         DashboardPanel.IsVisible = true;
         WelcomeText.Text = $"Hoş geldiniz, {user.FullName}";
+        RoleBadgeText.Text = user.Role;
 
-        switch (user.Role)
+        if (user.Role == "Customer")
         {
-            case "Admin":
-                RoleBadgeText.Text = "Yönetici";
-                DashboardTitleText.Text = "Yönetici Paneli";
-                DashboardDescText.Text = "Araç filosu yönetimi, kullanıcı yönetimi ve raporlar bu alanda yer alacaktır.";
-                break;
-            case "Staff":
-                RoleBadgeText.Text = "Personel";
-                DashboardTitleText.Text = "Personel Paneli";
-                DashboardDescText.Text = "Kiralama talepleri, teslim/iade işlemleri ve günlük özet bu alanda yer alacaktır.";
-                break;
-            default:
-                RoleBadgeText.Text = "Müşteri";
-                DashboardTitleText.Text = "Müşteri Paneli";
-                DashboardDescText.Text = "Araç listesi, filtreleme, kiralama talebi ve takip ekranları bu alanda yer alacaktır.";
-                break;
+            MainContentHost.Content = new CustomerHomeView
+            {
+                DataContext = new CustomerHomeViewModel(user)
+            };
+        }
+        else
+        {
+            MainContentHost.Content = new TextBlock
+            {
+                Text = $"{user.Role} paneli hazırlanıyor...",
+                FontSize = 18,
+                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
+            };
         }
     }
 
     private void OnLogoutClick(object? sender, RoutedEventArgs e)
     {
-        _currentUser = null;
-        PasswordBox.Text = string.Empty;
-        MessageText.IsVisible = false;
         DashboardPanel.IsVisible = false;
         AuthPanel.IsVisible = true;
+        MainContentHost.Content = null;
+        PasswordBox.Text = string.Empty;
+        MessageText.IsVisible = false;
     }
 
-    private void ShowMessage(string text, bool isError)
+    private void ShowMessage(string message, bool isError)
     {
-        MessageText.Text = text;
-        MessageText.Foreground = isError
-            ? Brushes.Crimson
-            : Brushes.ForestGreen;
+        MessageText.Text = message;
+        MessageText.Foreground = isError ? Brushes.Red : Brushes.Green;
         MessageText.IsVisible = true;
     }
 }

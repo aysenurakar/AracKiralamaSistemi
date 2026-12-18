@@ -2,8 +2,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="AracKiralamaSistemi.Views.MainWindow"
         Title="Araç Kiralama Yönetim Sistemi"
-        Width="900" Height="620"
-        MinWidth="600" MinHeight="500"
+        Width="1100" Height="700"
+        MinWidth="800" MinHeight="560"
         WindowStartupLocation="CenterScreen">
 
     <Grid Background="#F4F6F9">
@@ -28,29 +28,17 @@
                            Foreground="#64748B"
                            HorizontalAlignment="Center"/>
 
-                <!-- Sadece Kayıt Modunda Görünen Alanlar -->
-                <TextBox x:Name="FullNameBox"
-                         Watermark="Ad Soyad"
-                         IsVisible="False"/>
-                <TextBox x:Name="PhoneBox"
-                         Watermark="Telefon (örn: 05XX XXX XX XX)"
-                         IsVisible="False"/>
+                <TextBox x:Name="FullNameBox" Watermark="Ad Soyad" IsVisible="False"/>
+                <TextBox x:Name="PhoneBox" Watermark="Telefon (örn: 05XX XXX XX XX)" IsVisible="False"/>
+                <TextBox x:Name="EmailBox" Watermark="E-posta adresi"/>
+                <TextBox x:Name="PasswordBox" Watermark="Parola" PasswordChar="●"/>
 
-                <!-- Ortak Alanlar -->
-                <TextBox x:Name="EmailBox"
-                         Watermark="E-posta adresi"/>
-                <TextBox x:Name="PasswordBox"
-                         Watermark="Parola"
-                         PasswordChar="●"/>
-
-                <!-- Hata / Bilgi Mesajı -->
                 <TextBlock x:Name="MessageText"
                            FontSize="13"
                            TextWrapping="Wrap"
                            HorizontalAlignment="Center"
                            IsVisible="False"/>
 
-                <!-- Ana Buton -->
                 <Button x:Name="SubmitButton"
                         Content="Giriş Yap"
                         Click="OnSubmitClick"
@@ -62,7 +50,6 @@
                         Padding="12"
                         CornerRadius="6"/>
 
-                <!-- Mod Değiştirme -->
                 <Button x:Name="ToggleModeButton"
                         Content="Hesabınız yok mu? Kayıt Ol"
                         Click="OnToggleModeClick"
@@ -72,7 +59,7 @@
             </StackPanel>
         </Border>
 
-        <!-- ROL BAZLI ANA PANEL (Giriş Yapınca Açılır) -->
+        <!-- ROL BAZLI ANA PANEL -->
         <Grid x:Name="DashboardPanel" IsVisible="False" RowDefinitions="Auto,*">
             <Border Grid.Row="0" Background="#1E293B" Padding="20,14">
                 <Grid ColumnDefinitions="*,Auto">
@@ -99,21 +86,8 @@
                 </Grid>
             </Border>
 
-            <Border Grid.Row="1" Margin="24" Background="White" CornerRadius="10" Padding="32"
-                    HorizontalAlignment="Center" VerticalAlignment="Center">
-                <StackPanel Spacing="10" HorizontalAlignment="Center">
-                    <TextBlock x:Name="DashboardTitleText"
-                               FontSize="22"
-                               FontWeight="Bold"
-                               Foreground="#1E293B"
-                               HorizontalAlignment="Center"/>
-                    <TextBlock x:Name="DashboardDescText"
-                               FontSize="14"
-                               Foreground="#64748B"
-                               TextWrapping="Wrap"
-                               HorizontalAlignment="Center"/>
-                </StackPanel>
-            </Border>
+            <!-- Dinamik İçerik Alanı -->
+            <ContentControl x:Name="MainContentHost" Grid.Row="1"/>
         </Grid>
     </Grid>
 </Window>

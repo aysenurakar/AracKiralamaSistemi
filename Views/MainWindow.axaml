@@ -1,0 +1,119 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AracKiralamaSistemi.Views.MainWindow"
+        Title="Araç Kiralama Yönetim Sistemi"
+        Width="900" Height="620"
+        MinWidth="600" MinHeight="500"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid Background="#F4F6F9">
+        <!-- GİRİŞ VE KAYIT EKRANI -->
+        <Border x:Name="AuthPanel"
+                Background="White"
+                CornerRadius="12"
+                Padding="32"
+                Width="420"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                BoxShadow="0 4 20 0 #1A000000">
+            <StackPanel Spacing="14">
+                <TextBlock Text="Araç Kiralama Sistemi"
+                           FontSize="24"
+                           FontWeight="Bold"
+                           Foreground="#1E293B"
+                           HorizontalAlignment="Center"/>
+                <TextBlock x:Name="FormTitleText"
+                           Text="Hesabınıza giriş yapın"
+                           FontSize="14"
+                           Foreground="#64748B"
+                           HorizontalAlignment="Center"/>
+
+                <!-- Sadece Kayıt Modunda Görünen Alanlar -->
+                <TextBox x:Name="FullNameBox"
+                         Watermark="Ad Soyad"
+                         IsVisible="False"/>
+                <TextBox x:Name="PhoneBox"
+                         Watermark="Telefon (örn: 05XX XXX XX XX)"
+                         IsVisible="False"/>
+
+                <!-- Ortak Alanlar -->
+                <TextBox x:Name="EmailBox"
+                         Watermark="E-posta adresi"/>
+                <TextBox x:Name="PasswordBox"
+                         Watermark="Parola"
+                         PasswordChar="●"/>
+
+                <!-- Hata / Bilgi Mesajı -->
+                <TextBlock x:Name="MessageText"
+                           FontSize="13"
+                           TextWrapping="Wrap"
+                           HorizontalAlignment="Center"
+                           IsVisible="False"/>
+
+                <!-- Ana Buton -->
+                <Button x:Name="SubmitButton"
+                        Content="Giriş Yap"
+                        Click="OnSubmitClick"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        Background="#2563EB"
+                        Foreground="White"
+                        FontWeight="SemiBold"
+                        Padding="12"
+                        CornerRadius="6"/>
+
+                <!-- Mod Değiştirme -->
+                <Button x:Name="ToggleModeButton"
+                        Content="Hesabınız yok mu? Kayıt Ol"
+                        Click="OnToggleModeClick"
+                        Background="Transparent"
+                        Foreground="#2563EB"
+                        HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ROL BAZLI ANA PANEL (Giriş Yapınca Açılır) -->
+        <Grid x:Name="DashboardPanel" IsVisible="False" RowDefinitions="Auto,*">
+            <Border Grid.Row="0" Background="#1E293B" Padding="20,14">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                        <TextBlock x:Name="WelcomeText"
+                                   Text="Hoş geldiniz"
+                                   Foreground="White"
+                                   FontSize="16"
+                                   FontWeight="SemiBold"/>
+                        <Border Background="#3B82F6" CornerRadius="4" Padding="8,2">
+                            <TextBlock x:Name="RoleBadgeText"
+                                       Text="Rol"
+                                       Foreground="White"
+                                       FontSize="12"/>
+                        </Border>
+                    </StackPanel>
+                    <Button Grid.Column="1"
+                            Content="Çıkış Yap"
+                            Click="OnLogoutClick"
+                            Background="#EF4444"
+                            Foreground="White"
+                            Padding="14,6"
+                            CornerRadius="6"/>
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="1" Margin="24" Background="White" CornerRadius="10" Padding="32"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel Spacing="10" HorizontalAlignment="Center">
+                    <TextBlock x:Name="DashboardTitleText"
+                               FontSize="22"
+                               FontWeight="Bold"
+                               Foreground="#1E293B"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="DashboardDescText"
+                               FontSize="14"
+                               Foreground="#64748B"
+                               TextWrapping="Wrap"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

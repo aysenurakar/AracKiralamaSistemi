@@ -101,6 +101,15 @@ public partial class MainWindow : Window
                 DataContext = new CustomerHomeViewModel(user)
             };
         }
+
+        else if (user.Role == "Staff")
+        {
+            MainContentHost.Content = new StaffPanelView
+            {
+                DataContext = new StaffPanelViewModel(user)
+            };
+        }
+        
         else
         {
             MainContentHost.Content = new TextBlock

@@ -110,14 +110,11 @@ public partial class MainWindow : Window
             };
         }
         
-        else
+        else if (user.Role == "Admin")
         {
-            MainContentHost.Content = new TextBlock
+            MainContentHost.Content = new AdminPanelView
             {
-                Text = $"{user.Role} paneli hazırlanıyor...",
-                FontSize = 18,
-                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
-                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
+                DataContext = new AdminPanelViewModel(user)
             };
         }
     }

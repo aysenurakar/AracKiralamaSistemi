@@ -1,0 +1,220 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AracKiralamaSistemi.ViewModels"
+             x:Class="AracKiralamaSistemi.Views.AdminPanelView"
+             x:DataType="vm:AdminPanelViewModel">
+
+    <Grid RowDefinitions="Auto,Auto,*" Margin="16">
+        <!-- Başlık -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Left">
+                <TextBlock Text="Yönetici Paneli" FontSize="24" FontWeight="Bold" Foreground="#1F2937"/>
+                <TextBlock Text="Araç filosu, kullanıcı/rol yönetimi ve sistem raporları" FontSize="13" Foreground="#64748B"/>
+            </StackPanel>
+            <Button DockPanel.Dock="Right" Content="Tümünü Yenile" Command="{Binding RefreshAllCommand}"
+                    HorizontalAlignment="Right" VerticalAlignment="Center" Padding="14,8"/>
+        </DockPanel>
+
+        <!-- Bilgilendirme -->
+        <Border Grid.Row="1" IsVisible="{Binding HasMessage}" CornerRadius="8" Padding="12,8" Margin="0,0,0,10"
+                Background="#EFF6FF" BorderBrush="#93C5FD" BorderThickness="1">
+            <TextBlock Text="{Binding StatusMessage}" FontWeight="SemiBold" Foreground="#1E3A8A" TextWrapping="Wrap"/>
+        </Border>
+
+        <!-- Sekmeler -->
+        <TabControl Grid.Row="2">
+            <!-- 1. Araç Filosu Yönetimi -->
+            <TabItem Header="Araç Filosu">
+                <Grid ColumnDefinitions="1.6*,1*" Margin="0,12,0,0">
+                    <!-- Liste -->
+                    <DockPanel Grid.Column="0" Margin="0,0,12,0">
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+                            <TextBox Watermark="Plaka, marka veya model ara..." Text="{Binding VehicleSearchText}" Width="260"/>
+                            <Button Content="Ara" Command="{Binding LoadVehiclesCommand}"/>
+                        </StackPanel>
+                        <ListBox ItemsSource="{Binding Vehicles}" SelectedItem="{Binding SelectedVehicle}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="#E5E7EB" BorderThickness="0,0,0,1" Padding="8">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding DisplayName}" FontWeight="Bold"/>
+                                                <TextBlock Text="{Binding Plate}" Foreground="#475569" FontSize="12"/>
+                                                <TextBlock FontSize="12" Foreground="#64748B">
+                                                    <TextBlock.Text>
+                                                        <MultiBinding StringFormat="{}{0} | {1} | {2} | {3:N0} km">
+                                                            <Binding Path="Category"/>
+                                                            <Binding Path="FuelType"/>
+                                                            <Binding Path="Transmission"/>
+                                                            <Binding Path="Mileage"/>
+                                                        </MultiBinding>
+                                                    </TextBlock.Text>
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                                                <TextBlock Text="{Binding DailyPrice, StringFormat={}{0:N2} ₺/gün}" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                                                <TextBlock Text="{Binding Status}" FontSize="12" Foreground="#2563EB" HorizontalAlignment="Right"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+
+                    <!-- Form -->
+                    <Border Grid.Column="1" Background="#F8FAFC" CornerRadius="10" Padding="14" BorderBrush="#E2E8F0" BorderThickness="1">
+                        <ScrollViewer>
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Araç Bilgileri" FontSize="16" FontWeight="Bold"/>
+                                <TextBlock Text="Plaka" FontSize="12"/>
+                                <TextBox Text="{Binding Plate}" Watermark="34 ABC 123"/>
+                                <TextBlock Text="Marka" FontSize="12"/>
+                                <TextBox Text="{Binding Brand}" Watermark="Toyota"/>
+                                <TextBlock Text="Model" FontSize="12"/>
+                                <TextBox Text="{Binding Model}" Watermark="Corolla"/>
+                                <Grid ColumnDefinitions="*,*">
+                                    <StackPanel Grid.Column="0" Margin="0,0,4,0">
+                                        <TextBlock Text="Yıl" FontSize="12"/>
+                                        <TextBox Text="{Binding YearText}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="4,0,0,0">
+                                        <TextBlock Text="Kilometre" FontSize="12"/>
+                                        <TextBox Text="{Binding MileageText}"/>
+                                    </StackPanel>
+                                </Grid>
+                                <Grid ColumnDefinitions="*,*">
+                                    <StackPanel Grid.Column="0" Margin="0,0,4,0">
+                                        <TextBlock Text="Kategori" FontSize="12"/>
+                                        <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" HorizontalAlignment="Stretch"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="4,0,0,0">
+                                        <TextBlock Text="Yakıt" FontSize="12"/>
+                                        <ComboBox ItemsSource="{Binding FuelTypes}" SelectedItem="{Binding FuelType}" HorizontalAlignment="Stretch"/>
+                                    </StackPanel>
+                                </Grid>
+                                <Grid ColumnDefinitions="*,*">
+                                    <StackPanel Grid.Column="0" Margin="0,0,4,0">
+                                        <TextBlock Text="Vites" FontSize="12"/>
+                                        <ComboBox ItemsSource="{Binding Transmissions}" SelectedItem="{Binding Transmission}" HorizontalAlignment="Stretch"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="4,0,0,0">
+                                        <TextBlock Text="Durum" FontSize="12"/>
+                                        <ComboBox ItemsSource="{Binding VehicleStatuses}" SelectedItem="{Binding VehicleStatus}" HorizontalAlignment="Stretch"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="Günlük Ücret (₺)" FontSize="12"/>
+                                <TextBox Text="{Binding DailyPriceText}" Watermark="1500"/>
+
+                                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+                                    <Button Content="Yeni Ekle" Command="{Binding AddVehicleCommand}" Background="#2563EB" Foreground="White"/>
+                                    <Button Content="Güncelle" Command="{Binding UpdateVehicleCommand}"/>
+                                    <Button Content="Temizle" Command="{Binding ClearVehicleFormCommand}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- 2. Kullanıcı ve Rol Yönetimi -->
+            <TabItem Header="Kullanıcılar ve Roller">
+                <Grid ColumnDefinitions="1.6*,1*" Margin="0,12,0,0">
+                    <DockPanel Grid.Column="0" Margin="0,0,12,0">
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+                            <TextBox Watermark="Ad, e-posta veya rol ara..." Text="{Binding UserSearchText}" Width="260"/>
+                            <Button Content="Ara" Command="{Binding LoadUsersCommand}"/>
+                        </StackPanel>
+                        <ListBox ItemsSource="{Binding Users}" SelectedItem="{Binding SelectedUser}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="#E5E7EB" BorderThickness="0,0,0,1" Padding="8">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding FullName}" FontWeight="Bold"/>
+                                                <TextBlock Text="{Binding Email}" FontSize="12" Foreground="#475569"/>
+                                                <TextBlock Text="{Binding Phone}" FontSize="12" Foreground="#64748B"/>
+                                            </StackPanel>
+                                            <Border Grid.Column="1" Background="#E0F2FE" CornerRadius="6" Padding="8,4" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Role}" FontWeight="SemiBold" Foreground="#0369A1" FontSize="12"/>
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+
+                    <Border Grid.Column="1" Background="#F8FAFC" CornerRadius="10" Padding="14" BorderBrush="#E2E8F0" BorderThickness="1" VerticalAlignment="Top">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Rol Güncelleme" FontSize="16" FontWeight="Bold"/>
+                            <TextBlock Text="Seçili kullanıcı:" FontSize="12" Foreground="#64748B"/>
+                            <TextBlock Text="{Binding SelectedUser.FullName, FallbackValue='Henüz seçilmedi'}" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding SelectedUser.Email}" FontSize="12" Foreground="#475569"/>
+                            <TextBlock Text="Yeni Rol" FontSize="12"/>
+                            <ComboBox ItemsSource="{Binding Roles}" SelectedItem="{Binding SelectedRole}" HorizontalAlignment="Stretch"/>
+                            <Button Content="Rolü Kaydet" Command="{Binding UpdateUserRoleCommand}" Background="#2563EB" Foreground="White" HorizontalAlignment="Stretch"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- 3. Raporlar ve Özet -->
+            <TabItem Header="Raporlar">
+                <ScrollViewer Margin="0,12,0,0">
+                    <StackPanel Spacing="16">
+                        <UniformGrid Columns="4">
+                            <Border Background="#F0F9FF" CornerRadius="10" Padding="14" Margin="4">
+                                <StackPanel>
+                                    <TextBlock Text="Toplam Araç" FontSize="12" Foreground="#0369A1"/>
+                                    <TextBlock Text="{Binding Report.TotalVehicles}" FontSize="26" FontWeight="Bold" Foreground="#0C4A6E"/>
+                                    <TextBlock FontSize="11" Foreground="#475569" Text="{Binding Report.AvailableVehicles, StringFormat=Müsait: {0}}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#FEF3C7" CornerRadius="10" Padding="14" Margin="4">
+                                <StackPanel>
+                                    <TextBlock Text="Bakımda / Pasif" FontSize="12" Foreground="#92400E"/>
+                                    <TextBlock Text="{Binding Report.MaintenanceVehicles}" FontSize="26" FontWeight="Bold" Foreground="#78350F"/>
+                                    <TextBlock FontSize="11" Foreground="#475569" Text="{Binding Report.InactiveVehicles, StringFormat=Pasif: {0}}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#ECFDF5" CornerRadius="10" Padding="14" Margin="4">
+                                <StackPanel>
+                                    <TextBlock Text="Gerçekleşen Gelir" FontSize="12" Foreground="#047857"/>
+                                    <TextBlock Text="{Binding Report.TotalRevenue, StringFormat={}{0:N0} ₺}" FontSize="22" FontWeight="Bold" Foreground="#065F46"/>
+                                    <TextBlock FontSize="11" Foreground="#475569" Text="{Binding Report.ProjectedRevenue, StringFormat=Beklenen: {0:N0} ₺}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#FEF2F2" CornerRadius="10" Padding="14" Margin="4">
+                                <StackPanel>
+                                    <TextBlock Text="Gecikmiş İadeler" FontSize="12" Foreground="#B91C1C"/>
+                                    <TextBlock Text="{Binding Report.OverdueRentals}" FontSize="26" FontWeight="Bold" Foreground="#7F1D1D"/>
+                                    <TextBlock FontSize="11" Foreground="#475569" Text="{Binding Report.ActiveRentals, StringFormat=Kirada: {0}}"/>
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <Border Background="#F8FAFC" CornerRadius="10" Padding="14" BorderBrush="#E2E8F0" BorderThickness="1">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="En Çok Kiralanan Araçlar (İlk 5)" FontSize="16" FontWeight="Bold"/>
+                                <ItemsControl ItemsSource="{Binding TopVehicles}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="#E5E7EB" BorderThickness="0,0,0,1" Padding="6">
+                                                <Grid ColumnDefinitions="*,Auto,Auto">
+                                                    <TextBlock Text="{Binding VehicleName}" FontWeight="SemiBold"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding RentalCount, StringFormat={}{0} kiralama}" Margin="12,0" Foreground="#475569"/>
+                                                    <TextBlock Grid.Column="2" Text="{Binding TotalRevenue, StringFormat={}{0:N2} ₺}" FontWeight="Bold" Foreground="#047857"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

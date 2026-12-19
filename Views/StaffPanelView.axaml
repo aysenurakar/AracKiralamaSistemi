@@ -1,0 +1,595 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AracKiralamaSistemi.ViewModels"
+             xmlns:services="using:AracKiralamaSistemi.Services"
+             x:Class="AracKiralamaSistemi.Views.StaffPanelView"
+             x:DataType="vm:StaffPanelViewModel"
+             Background="#F1F5F9"
+             Foreground="#0F172A">
+
+    <Grid RowDefinitions="Auto,Auto,*" Margin="12">
+
+        <!-- 1. GÜNLÜK OPERASYON ÖZETİ -->
+        <Border Grid.Row="0"
+                Background="White"
+                BorderBrush="#CBD5E1"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="12,10">
+            <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <TextBlock Text="Personel Operasyon Paneli"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   Foreground="#0F172A"/>
+                        <TextBlock Text="{Binding SummaryDateText, StringFormat='(Özet tarihi: {0})'}"
+                                   FontSize="12"
+                                   Foreground="#64748B"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="0,0,10,0" VerticalAlignment="Center">
+                        <TextBlock Text="Özet Tarihi:"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="#334155"
+                                   VerticalAlignment="Center"/>
+                        <DatePicker SelectedDate="{Binding SummaryDate}"
+                                    Foreground="#0F172A"
+                                    Background="White"/>
+                    </StackPanel>
+
+                    <Button Grid.Column="2"
+                            Content="Yenile"
+                            Command="{Binding RefreshDataCommand}"
+                            Background="#E2E8F0"
+                            Foreground="#0F172A"
+                            FontWeight="SemiBold"
+                            Padding="14,6"
+                            CornerRadius="6"
+                            VerticalAlignment="Center"/>
+                </Grid>
+
+                <!-- Tıklanabilir Günlük Özet Kartları -->
+                <WrapPanel Orientation="Horizontal">
+                    <Button Command="{Binding FilterBySummaryCommand}"
+                            CommandParameter="Beklemede"
+                            Background="#FEF9C3"
+                            BorderBrush="#FDE047"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="10,6"
+                            Margin="0,0,8,4"
+                            MinWidth="126">
+                        <StackPanel Spacing="1">
+                            <TextBlock Text="{Binding PendingCount}" FontSize="18" FontWeight="Bold" Foreground="#854D0E"/>
+                            <TextBlock Text="Bekleyen Talep" FontSize="11" FontWeight="SemiBold" Foreground="#713F12"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Command="{Binding FilterBySummaryCommand}"
+                            CommandParameter="Bugün Teslim Edilecek"
+                            Background="#DBEAFE"
+                            BorderBrush="#93C5FD"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="10,6"
+                            Margin="0,0,8,4"
+                            MinWidth="126">
+                        <StackPanel Spacing="1">
+                            <TextBlock Text="{Binding ExpectedDeliveryCount}" FontSize="18" FontWeight="Bold" Foreground="#1E40AF"/>
+                            <TextBlock Text="Teslim Beklenen" FontSize="11" FontWeight="SemiBold" Foreground="#1E3A8A"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Command="{Binding FilterBySummaryCommand}"
+                            CommandParameter="Bugün Teslim Edilen"
+                            Background="#DCFCE7"
+                            BorderBrush="#86EFAC"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="10,6"
+                            Margin="0,0,8,4"
+                            MinWidth="126">
+                        <StackPanel Spacing="1">
+                            <TextBlock Text="{Binding DeliveredCount}" FontSize="18" FontWeight="Bold" Foreground="#166534"/>
+                            <TextBlock Text="Teslim Edilen" FontSize="11" FontWeight="SemiBold" Foreground="#14532D"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Command="{Binding FilterBySummaryCommand}"
+                            CommandParameter="Bugün İade Edilecek"
+                            Background="#E0E7FF"
+                            BorderBrush="#A5B4FC"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="10,6"
+                            Margin="0,0,8,4"
+                            MinWidth="126">
+                        <StackPanel Spacing="1">
+                            <TextBlock Text="{Binding ExpectedReturnCount}" FontSize="18" FontWeight="Bold" Foreground="#3730A3"/>
+                            <TextBlock Text="İade Beklenen" FontSize="11" FontWeight="SemiBold" Foreground="#312E81"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Command="{Binding FilterBySummaryCommand}"
+                            CommandParameter="Bugün İade Edilen"
+                            Background="#F1F5F9"
+                            BorderBrush="#CBD5E1"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="10,6"
+                            Margin="0,0,8,4"
+                            MinWidth="126">
+                        <StackPanel Spacing="1">
+                            <TextBlock Text="{Binding ReturnedCount}" FontSize="18" FontWeight="Bold" Foreground="#334155"/>
+                            <TextBlock Text="İade Edilen" FontSize="11" FontWeight="SemiBold" Foreground="#475569"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Command="{Binding FilterBySummaryCommand}"
+                            CommandParameter="Kirada"
+                            Background="#EDE9FE"
+                            BorderBrush="#C4B5FD"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="10,6"
+                            Margin="0,0,8,4"
+                            MinWidth="126">
+                        <StackPanel Spacing="1">
+                            <TextBlock Text="{Binding ActiveRentedCount}" FontSize="18" FontWeight="Bold" Foreground="#5B21B6"/>
+                            <TextBlock Text="Aktif Kirada" FontSize="11" FontWeight="SemiBold" Foreground="#4C1D95"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Command="{Binding FilterBySummaryCommand}"
+                            CommandParameter="Gecikmiş"
+                            Background="#FEE2E2"
+                            BorderBrush="#FCA5A5"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="10,6"
+                            Margin="0,0,0,4"
+                            MinWidth="126">
+                        <StackPanel Spacing="1">
+                            <TextBlock Text="{Binding OverdueCount}" FontSize="18" FontWeight="Bold" Foreground="#991B1B"/>
+                            <TextBlock Text="Gecikmiş" FontSize="11" FontWeight="SemiBold" Foreground="#7F1D1D"/>
+                        </StackPanel>
+                    </Button>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- 2. ARAMA VE FİLTRE ÇUBUĞU -->
+        <Border Grid.Row="1"
+                Margin="0,8,0,0"
+                Background="White"
+                BorderBrush="#CBD5E1"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="12,8">
+            <WrapPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                <StackPanel Margin="0,0,10,4" Spacing="3">
+                    <TextBlock Text="Hızlı Arama" FontSize="11" FontWeight="SemiBold" Foreground="#334155"/>
+                    <TextBox Width="250"
+                             Watermark="Talep no, müşteri, telefon, araç veya plaka"
+                             Text="{Binding SearchText}"
+                             Foreground="#0F172A"
+                             Background="White"/>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,10,4" Spacing="3">
+                    <TextBlock Text="Durum / Günlük Liste" FontSize="11" FontWeight="SemiBold" Foreground="#334155"/>
+                    <ComboBox Width="210"
+                              ItemsSource="{Binding StatusFilters}"
+                              SelectedItem="{Binding SelectedStatusFilter}"
+                              Foreground="#0F172A"
+                              Background="White"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,4" VerticalAlignment="Bottom">
+                    <Button Content="Ara / Filtrele"
+                            Command="{Binding ApplyFiltersCommand}"
+                            Background="#2563EB"
+                            Foreground="White"
+                            FontWeight="SemiBold"
+                            Padding="16,7"
+                            CornerRadius="6"/>
+                    <Button Content="Temizle"
+                            Command="{Binding ClearFiltersCommand}"
+                            Background="#E2E8F0"
+                            Foreground="#0F172A"
+                            FontWeight="SemiBold"
+                            Padding="14,7"
+                            CornerRadius="6"/>
+                </StackPanel>
+            </WrapPanel>
+        </Border>
+
+        <!-- 3. TALEP LİSTESİ + İŞLEM PANELİ -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,390" Margin="0,8,0,0">
+
+            <!-- SOL: KİRALAMA LİSTESİ -->
+            <Border Grid.Column="0"
+                    Background="White"
+                    BorderBrush="#CBD5E1"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="12">
+                <Grid RowDefinitions="Auto,*">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+                        <TextBlock Grid.Column="0"
+                                   Text="Kiralama Talepleri ve Hareketler"
+                                   FontSize="15"
+                                   FontWeight="Bold"
+                                   Foreground="#0F172A"/>
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding TotalListedCount, StringFormat='{}{0} kayıt'}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="#64748B"
+                                   VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <Grid Grid.Row="1">
+                        <ListBox ItemsSource="{Binding Rentals}"
+                                 SelectedItem="{Binding SelectedRental}"
+                                 Background="White">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="services:StaffRentalItem">
+                                    <Border Padding="8"
+                                            BorderBrush="#E2E8F0"
+                                            BorderThickness="0,0,0,1">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <StackPanel Grid.Column="0" Spacing="3">
+                                                <TextBlock FontWeight="Bold" FontSize="14" Foreground="#0F172A">
+                                                    <Run Text="{Binding Id, StringFormat='#{0}'}"/>
+                                                    <Run Text=" • "/>
+                                                    <Run Text="{Binding VehicleInfo}"/>
+                                                    <Run Text=" ("/>
+                                                    <Run Text="{Binding Plate}"/>
+                                                    <Run Text=")"/>
+                                                </TextBlock>
+
+                                                <TextBlock FontSize="12" Foreground="#334155">
+                                                    <Run Text="Müşteri: "/>
+                                                    <Run Text="{Binding CustomerName}"/>
+                                                    <Run Text=" • "/>
+                                                    <Run Text="{Binding CustomerPhone}"/>
+                                                </TextBlock>
+
+                                                <TextBlock FontSize="12" Foreground="#475569">
+                                                    <Run Text="{Binding DateRangeText}"/>
+                                                    <Run Text=" • "/>
+                                                    <Run Text="{Binding TotalPrice, StringFormat='{}{0:N2} ₺'}"/>
+                                                </TextBlock>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="4" Margin="10,0,0,0">
+                                                <Border IsVisible="{Binding IsOverdue}"
+                                                        Background="#FEE2E2"
+                                                        BorderBrush="#FCA5A5"
+                                                        BorderThickness="1"
+                                                        CornerRadius="4"
+                                                        Padding="8,3"
+                                                        HorizontalAlignment="Right">
+                                                    <TextBlock Text="{Binding StatusTurkish}"
+                                                               FontSize="11"
+                                                               FontWeight="Bold"
+                                                               Foreground="#991B1B"/>
+                                                </Border>
+
+                                                <Border IsVisible="{Binding !IsOverdue}"
+                                                        Background="#E2E8F0"
+                                                        CornerRadius="4"
+                                                        Padding="8,3"
+                                                        HorizontalAlignment="Right">
+                                                    <TextBlock Text="{Binding StatusTurkish}"
+                                                               FontSize="11"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="#0F172A"/>
+                                                </Border>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <TextBlock Text="Seçili filtrelere uygun kiralama kaydı bulunamadı."
+                                   IsVisible="{Binding HasNoRentals}"
+                                   Foreground="#64748B"
+                                   FontSize="13"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- SAĞ: DETAY VE İŞLEM FORMU -->
+            <Border Grid.Column="1"
+                    Margin="12,0,0,0"
+                    Background="White"
+                    BorderBrush="#CBD5E1"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="14">
+                <ScrollViewer>
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Talep Detayı ve İşlemler"
+                                   FontSize="15"
+                                   FontWeight="Bold"
+                                   Foreground="#0F172A"/>
+
+                        <!-- Seçim Yok -->
+                        <Border IsVisible="{Binding !HasSelectedRental}"
+                                Background="#F8FAFC"
+                                BorderBrush="#E2E8F0"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Padding="16">
+                            <TextBlock Text="Onay, ret, teslim veya iade işlemi yapmak için soldaki listeden bir kiralama kaydı seçiniz."
+                                       Foreground="#475569"
+                                       FontSize="13"
+                                       TextWrapping="Wrap"
+                                       HorizontalAlignment="Center"/>
+                        </Border>
+
+                        <!-- Kayıt Seçili -->
+                        <StackPanel IsVisible="{Binding HasSelectedRental}" Spacing="8">
+                            <!-- Genel Bilgiler -->
+                            <Border Background="#F8FAFC"
+                                    BorderBrush="#E2E8F0"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="10">
+                                <StackPanel Spacing="3">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{Binding SelectedRental.Id, StringFormat='Kiralama #{0}'}"
+                                                   FontSize="14"
+                                                   FontWeight="Bold"
+                                                   Foreground="#0F172A"/>
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding SelectedRental.StatusTurkish}"
+                                                   FontSize="12"
+                                                   FontWeight="Bold"
+                                                   Foreground="#1D4ED8"/>
+                                    </Grid>
+
+                                    <TextBlock Text="{Binding SelectedRental.CustomerName, StringFormat='Müşteri: {0}'}" FontSize="12" Foreground="#1E293B"/>
+                                    <TextBlock Text="{Binding SelectedRental.CustomerPhone, StringFormat='Telefon: {0}'}" FontSize="12" Foreground="#334155"/>
+                                    <TextBlock Text="{Binding SelectedRental.CustomerEmail, StringFormat='E-posta: {0}'}" FontSize="12" Foreground="#334155"/>
+
+                                    <Separator Background="#E2E8F0" Margin="0,4"/>
+
+                                    <TextBlock Text="{Binding SelectedRental.VehicleInfo, StringFormat='Araç: {0}'}" FontSize="12" FontWeight="SemiBold" Foreground="#0F172A"/>
+                                    <TextBlock Text="{Binding SelectedRental.Plate, StringFormat='Plaka: {0}'}" FontSize="12" Foreground="#334155"/>
+                                    <TextBlock FontSize="12" Foreground="#334155">
+                                        <Run Text="Güncel araç km: "/>
+                                        <Run Text="{Binding SelectedRental.VehicleCurrentMileage, StringFormat='{}{0:N0} km'}"/>
+                                        <Run Text=" • "/>
+                                        <Run Text="{Binding SelectedRental.VehicleStatusTurkish}"/>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding SelectedRental.DateRangeText, StringFormat='Tarih: {0}'}" FontSize="12" Foreground="#334155"/>
+                                    <TextBlock Text="{Binding SelectedRental.TotalPrice, StringFormat='Toplam Tutar: {0:N2} ₺'}"
+                                               FontSize="12" FontWeight="Bold" Foreground="#1D4ED8"/>
+
+                                    <TextBlock IsVisible="{Binding SelectedRental.DeliveryDate, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                               FontSize="12" Foreground="#334155">
+                                        <Run Text="Teslim: "/>
+                                        <Run Text="{Binding SelectedRental.DeliveryDate, StringFormat='{}{0:dd.MM.yyyy}'}"/>
+                                        <Run Text=" • "/>
+                                        <Run Text="{Binding SelectedRental.DeliveryMileage, StringFormat='{}{0:N0} km'}"/>
+                                    </TextBlock>
+
+                                    <TextBlock IsVisible="{Binding SelectedRental.ReturnDate, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                               FontSize="12" Foreground="#334155">
+                                        <Run Text="İade: "/>
+                                        <Run Text="{Binding SelectedRental.ReturnDate, StringFormat='{}{0:dd.MM.yyyy}'}"/>
+                                        <Run Text=" • "/>
+                                        <Run Text="{Binding SelectedRental.ReturnMileage, StringFormat='{}{0:N0} km'}"/>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Mevcut Not / Hasar Kaydı -->
+                            <Border IsVisible="{Binding HasSelectedDamageNote}"
+                                    Background="#FFFBEB"
+                                    BorderBrush="#FCD34D"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="10">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="Kayıtlı Notlar / Hasar Geçmişi"
+                                               FontSize="11"
+                                               FontWeight="Bold"
+                                               Foreground="#92400E"/>
+                                    <TextBlock Text="{Binding SelectedRental.DamageNote}"
+                                               FontSize="12"
+                                               Foreground="#78350F"
+                                               TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- İşlem Sonuç Mesajları -->
+                            <Border IsVisible="{Binding HasErrorMessage}"
+                                    Background="#FEE2E2"
+                                    BorderBrush="#FCA5A5"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="10">
+                                <TextBlock Text="{Binding ErrorMessage}"
+                                           Foreground="#991B1B"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           TextWrapping="Wrap"/>
+                            </Border>
+
+                            <Border IsVisible="{Binding HasSuccessMessage}"
+                                    Background="#DCFCE7"
+                                    BorderBrush="#86EFAC"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="10">
+                                <TextBlock Text="{Binding SuccessMessage}"
+                                           Foreground="#166534"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           TextWrapping="Wrap"/>
+                            </Border>
+
+                            <!-- A) BEKLEMEDEKİ TALEP: ONAY / RET -->
+                            <StackPanel IsVisible="{Binding IsPendingSelected}" Spacing="8">
+                                <TextBlock Text="Talep Değerlendirme" FontSize="13" FontWeight="Bold" Foreground="#0F172A"/>
+
+                                <TextBlock Text="Red Gerekçesi (reddetme durumunda isteğe bağlı)"
+                                           FontSize="11" FontWeight="SemiBold" Foreground="#334155"/>
+                                <TextBox Watermark="Örn: Araç belirtilen tarihte bakıma girecektir."
+                                         Text="{Binding RejectionReasonText}"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         Height="60"
+                                         Foreground="#0F172A"
+                                         Background="White"/>
+
+                                <Grid ColumnDefinitions="*,*" Margin="0,2,0,0">
+                                    <Button Grid.Column="0"
+                                            Content="Onayla"
+                                            Command="{Binding ApproveRentalCommand}"
+                                            HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Center"
+                                            Background="#16A34A"
+                                            Foreground="White"
+                                            FontWeight="SemiBold"
+                                            Padding="10"
+                                            Margin="0,0,4,0"
+                                            CornerRadius="6"/>
+
+                                    <Button Grid.Column="1"
+                                            Content="Reddet"
+                                            Command="{Binding RejectRentalCommand}"
+                                            HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Center"
+                                            Background="#DC2626"
+                                            Foreground="White"
+                                            FontWeight="SemiBold"
+                                            Padding="10"
+                                            Margin="4,0,0,0"
+                                            CornerRadius="6"/>
+                                </Grid>
+                            </StackPanel>
+
+                            <!-- B) ONAYLANMIŞ TALEP: ARAÇ TESLİMİ -->
+                            <StackPanel IsVisible="{Binding IsApprovedSelected}" Spacing="8">
+                                <TextBlock Text="Araç Teslim İşlemi" FontSize="13" FontWeight="Bold" Foreground="#0F172A"/>
+
+                                <Border IsVisible="{Binding HasVehicleBlockWarning}"
+                                        Background="#FEE2E2"
+                                        BorderBrush="#F87171"
+                                        BorderThickness="1"
+                                        CornerRadius="6"
+                                        Padding="10">
+                                    <TextBlock Text="{Binding VehicleBlockWarning}"
+                                               Foreground="#991B1B"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               TextWrapping="Wrap"/>
+                                </Border>
+
+                                <TextBlock Text="Teslim Tarihi" FontSize="11" FontWeight="SemiBold" Foreground="#334155"/>
+                                <DatePicker SelectedDate="{Binding DeliveryDate}"
+                                            Foreground="#0F172A"
+                                            Background="White"/>
+
+                                <TextBlock Text="Teslim Kilometresi (km)" FontSize="11" FontWeight="SemiBold" Foreground="#334155"/>
+                                <TextBox Watermark="Örn: 18500"
+                                         Text="{Binding DeliveryMileageText}"
+                                         Foreground="#0F172A"
+                                         Background="White"/>
+
+                                <TextBlock Text="Teslim / Mevcut Hasar Notu (isteğe bağlı)" FontSize="11" FontWeight="SemiBold" Foreground="#334155"/>
+                                <TextBox Watermark="Örn: Sağ ön tamponda çizik yok, yakıt dolu."
+                                         Text="{Binding DeliveryNoteText}"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         Height="60"
+                                         Foreground="#0F172A"
+                                         Background="White"/>
+
+                                <Button Content="Aracı Teslim Et"
+                                        Command="{Binding DeliverRentalCommand}"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Center"
+                                        Background="#2563EB"
+                                        Foreground="White"
+                                        FontWeight="SemiBold"
+                                        Padding="10"
+                                        CornerRadius="6"/>
+                            </StackPanel>
+
+                            <!-- C) KİRADAKİ ARAÇ: İADE VE HASAR KONTROLÜ -->
+                            <StackPanel IsVisible="{Binding IsRentedSelected}" Spacing="8">
+                                <TextBlock Text="Araç İade İşlemi" FontSize="13" FontWeight="Bold" Foreground="#0F172A"/>
+
+                                <TextBlock Text="{Binding SelectedMinimumReturnMileage, StringFormat='Minimum iade km (teslim km): {0:N0} km'}"
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           Foreground="#475569"/>
+
+                                <TextBlock Text="İade Tarihi" FontSize="11" FontWeight="SemiBold" Foreground="#334155"/>
+                                <DatePicker SelectedDate="{Binding ReturnDate}"
+                                            Foreground="#0F172A"
+                                            Background="White"/>
+
+                                <TextBlock Text="İade Kilometresi (km)" FontSize="11" FontWeight="SemiBold" Foreground="#334155"/>
+                                <TextBox Watermark="Örn: 19200"
+                                         Text="{Binding ReturnMileageText}"
+                                         Foreground="#0F172A"
+                                         Background="White"/>
+
+                                <TextBlock Text="Hasar / Kontrol Notu (isteğe bağlı)" FontSize="11" FontWeight="SemiBold" Foreground="#334155"/>
+                                <TextBox Watermark="Örn: Hasar tespit edilmedi / sol kapıda göçük."
+                                         Text="{Binding ReturnDamageNoteText}"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         Height="60"
+                                         Foreground="#0F172A"
+                                         Background="White"/>
+
+                                <CheckBox Content="Hasar / servis gerekçesiyle aracı bakıma al"
+                                          IsChecked="{Binding SendToMaintenance}"
+                                          Foreground="#0F172A"
+                                          FontSize="12"/>
+
+                                <Button Content="İadeyi Tamamla"
+                                        Command="{Binding ReturnRentalCommand}"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Center"
+                                        Background="#2563EB"
+                                        Foreground="White"
+                                        FontWeight="SemiBold"
+                                        Padding="10"
+                                        CornerRadius="6"/>
+                            </StackPanel>
+
+                            <!-- D) SONUÇLANMIŞ KAYIT -->
+                            <Border IsVisible="{Binding IsReadOnlySelected}"
+                                    Background="#F8FAFC"
+                                    BorderBrush="#E2E8F0"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="10">
+                                <TextBlock Text="Bu kayıt tamamlanmış veya iptal/red durumundadır; yalnızca görüntülenebilir."
+                                           Foreground="#475569"
+                                           FontSize="12"
+                                           TextWrapping="Wrap"/>
+                            </Border>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
